@@ -60,36 +60,234 @@ function cleanLocation(loc) {
 }
 
 function render(events, now) {
-  const today = nyDay(now);
-  const items = events.map((e) => {
-    const time = (nyDay(e.start) === today ? '' : shortDayFmt.format(e.start) + ', ') + timeFmt.format(e.start);
-    const name = e.url ? `<a href="${esc(e.url)}">${esc(e.name || 'Untitled event')}</a>` : esc(e.name || 'Untitled event');
-    const loc = cleanLocation(e.location);
-    const where = loc ? esc(loc) : e.url ? `<a href="${esc(e.url)}">Location on SBEngaged</a>` : 'Location not listed';
-    const parts = [`<time datetime="${e.start.toISOString()}">${time}</time>`, name, where];
-    if (e.host) parts.push(esc(e.host));
-    return `<li>${parts.join(' — ')}</li>`;
-  });
-  const list = items.length ? `<ul>\n${items.join('\n')}\n</ul>` : '<p>No free food listed today.</p>';
+  const data = events.map((e) => ({
+    name: e.name || 'Untitled event',
+    url: e.url || '',
+    location: cleanLocation(e.location),
+    host: e.host || '',
+    start: e.start.toISOString(),
+    end: e.end ? e.end.toISOString() : null,
+  }));
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Finders</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem;
+    max-width: 40rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #f0f0f3;
+  }
+  h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+  header p { margin: 0.25rem 0 1.75rem; color: #555; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .tags { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #fdecec;
+    color: #c22f2f;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .live::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #d94040; }
+  .ended { margin-top: 1.5rem; }
+  .ended summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem;
+    border: 1px solid #e4e4e8;
+    border-radius: 0.75rem;
+    color: #555;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .ended summary::-webkit-details-marker { display: none; }
+  .ended summary::before { content: '\\25B8'; transition: transform 0.15s ease; }
+  .ended[open] summary::before { transform: rotate(90deg); }
+  .ended[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .ended ul { margin-top: 0.75rem; }
+  @media (min-width: 44rem) {
+    body { max-width: 52rem; }
+    ul { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    body { max-width: 72rem; }
+    ul { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 82rem) {
+    body { max-width: 92rem; }
+    ul { grid-template-columns: repeat(4, 1fr); }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.125rem;
+    background: #fff;
+    border: 1px solid #e4e4e8;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 4px 12px rgb(0 0 0 / 0.1); transform: translateY(-1px); }
+  .when {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #f0f0f0;
+    color: #555;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .title { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a:hover { text-decoration: underline; }
+  .meta { margin: auto 0 0; padding-top: 0.375rem; font-size: 0.875rem; color: #555; }
+  .dot { margin: 0 0.4em; color: #bbb; }
+  .empty { color: #555; }
+  footer { margin-top: 2.5rem; font-size: 0.8125rem; color: #777; }
+  footer p { margin: 0.25rem 0; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #16161a; }
+    a { color: #9ecbff; }
+    h1 { color: #f2f2f4; }
+    header p { color: #9a9aa2; }
+    .card { background: #1f1f24; border-color: #2c2c33; box-shadow: none; }
+    .card:hover { border-color: #45454e; }
+    .when { background: #2c2c33; color: #c9c9d1; }
+    .live { background: #3b2327; color: #ff9d9d; }
+    .live::before { background: #ff7a7a; }
+    .ended summary { background: #1f1f24; border-color: #2c2c33; color: #9a9aa2; }
+    .meta, footer { color: #9a9aa2; }
+    .dot { color: #55555e; }
+  }
+</style>
 </head>
 <body>
 <header>
 <h1>Food Finders</h1>
-<p>Free food for ${headingFmt.format(now)}</p>
+<p>${headingFmt.format(now)}</p>
 </header>
 <main>
-${list}
+<noscript><p class="empty">Enable JavaScript to see today's events.</p></noscript>
+<ul id="events"></ul>
+<p class="empty" id="empty" hidden>No free food listed today.</p>
+<details class="ended" id="ended" hidden>
+<summary>Ended earlier today (<span id="ended-count">0</span>)</summary>
+<ul id="ended-list"></ul>
+</details>
 </main>
 <footer>
-<p>Last updated <time datetime="${now.toISOString()}">${updatedFmt.format(now)}</time></p>
-<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged.</p>
+<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged. Last updated <time datetime="${now.toISOString()}">${updatedFmt.format(now)}</time>.</p>
 </footer>
+<script>
+const EVENTS = ${JSON.stringify(data)};
+const TZ = '${TZ}';
+const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const shortDayFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+const nyDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+
+function makeCard(e, now) {
+  const start = new Date(e.start);
+  const li = document.createElement('li');
+  li.className = 'card';
+
+  const tags = document.createElement('span');
+  tags.className = 'tags';
+  const when = document.createElement('span');
+  when.className = 'when';
+  const time = document.createElement('time');
+  time.dateTime = e.start;
+  const prefix = nyDay(start) === nyDay(now) ? '' : shortDayFmt.format(start) + ' ';
+  time.textContent = prefix + timeFmt.format(start);
+  when.append(time);
+  tags.append(when);
+
+  const live = start <= now && (!e.end || Date.parse(e.end) > now);
+  if (live) {
+    const badge = document.createElement('span');
+    badge.className = 'live';
+    badge.textContent = 'Live';
+    tags.append(badge);
+  }
+
+  const title = document.createElement('p');
+  title.className = 'title';
+  if (e.url) {
+    const a = document.createElement('a');
+    a.href = e.url;
+    a.textContent = e.name;
+    title.append(a);
+  } else {
+    title.textContent = e.name;
+  }
+
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  const parts = [];
+  if (e.location) {
+    parts.push(e.location);
+  } else if (e.url) {
+    const a = document.createElement('a');
+    a.href = e.url;
+    a.textContent = 'Location on SBEngaged';
+    parts.push(a);
+  } else {
+    parts.push('Location not listed');
+  }
+  if (e.host) parts.push(e.host);
+  parts.forEach((part, i) => {
+    if (i > 0) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.textContent = '\u00b7';
+      meta.append(dot);
+    }
+    meta.append(part);
+  });
+
+  li.append(tags, title, meta);
+  return li;
+}
+
+function renderEvents() {
+  const now = new Date();
+  const list = document.getElementById('events');
+  const empty = document.getElementById('empty');
+  const ended = document.getElementById('ended');
+  const endedList = document.getElementById('ended-list');
+  const active = [];
+  const past = [];
+  for (const e of EVENTS) {
+    if (e.end && Date.parse(e.end) <= now) past.push(e);
+    else active.push(e);
+  }
+  list.replaceChildren(...active.map((e) => makeCard(e, now)));
+  list.hidden = active.length === 0;
+  empty.hidden = active.length !== 0;
+  ended.hidden = past.length === 0;
+  document.getElementById('ended-count').textContent = past.length;
+  endedList.replaceChildren(...past.map((e) => makeCard(e, now)));
+}
+
+renderEvents();
+setInterval(renderEvents, 60000);
+</script>
 </body>
 </html>
 `;

@@ -4,27 +4,219 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Finders</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem;
+    max-width: 40rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #f0f0f3;
+  }
+  h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+  header p { margin: 0.25rem 0 1.75rem; color: #555; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .tags { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #fdecec;
+    color: #c22f2f;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .live::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #d94040; }
+  .ended { margin-top: 1.5rem; }
+  .ended summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem;
+    border: 1px solid #e4e4e8;
+    border-radius: 0.75rem;
+    color: #555;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .ended summary::-webkit-details-marker { display: none; }
+  .ended summary::before { content: '\25B8'; transition: transform 0.15s ease; }
+  .ended[open] summary::before { transform: rotate(90deg); }
+  .ended[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .ended ul { margin-top: 0.75rem; }
+  @media (min-width: 44rem) {
+    body { max-width: 52rem; }
+    ul { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    body { max-width: 72rem; }
+    ul { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 82rem) {
+    body { max-width: 92rem; }
+    ul { grid-template-columns: repeat(4, 1fr); }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.125rem;
+    background: #fff;
+    border: 1px solid #e4e4e8;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: 0 4px 12px rgb(0 0 0 / 0.1); transform: translateY(-1px); }
+  .when {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #f0f0f0;
+    color: #555;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .title { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a:hover { text-decoration: underline; }
+  .meta { margin: auto 0 0; padding-top: 0.375rem; font-size: 0.875rem; color: #555; }
+  .dot { margin: 0 0.4em; color: #bbb; }
+  .empty { color: #555; }
+  footer { margin-top: 2.5rem; font-size: 0.8125rem; color: #777; }
+  footer p { margin: 0.25rem 0; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e8e8e8; background: #16161a; }
+    a { color: #9ecbff; }
+    h1 { color: #f2f2f4; }
+    header p { color: #9a9aa2; }
+    .card { background: #1f1f24; border-color: #2c2c33; box-shadow: none; }
+    .card:hover { border-color: #45454e; }
+    .when { background: #2c2c33; color: #c9c9d1; }
+    .live { background: #3b2327; color: #ff9d9d; }
+    .live::before { background: #ff7a7a; }
+    .ended summary { background: #1f1f24; border-color: #2c2c33; color: #9a9aa2; }
+    .meta, footer { color: #9a9aa2; }
+    .dot { color: #55555e; }
+  }
+</style>
 </head>
 <body>
 <header>
 <h1>Food Finders</h1>
-<p>Free food for Sunday, December 6</p>
+<p>Monday, December 7</p>
 </header>
 <main>
-<ul>
-<li><time datetime="2026-12-06T22:00:00.000Z">5:00 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392739">Holiday Movie Night</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392739">Location on SBEngaged</a> — LGBTQ* Services</li>
-<li><time datetime="2026-12-06T23:00:00.000Z">6:00 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392480">High C&#39;s Fall Final Concert</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392480">Location on SBEngaged</a> — High Cs</li>
-<li><time datetime="2026-12-06T23:00:00.000Z">6:00 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392490">You Got This In The Bag!</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=392490">Location on SBEngaged</a> — Schomburg West Apartments</li>
-<li><time datetime="2026-12-07T00:00:00.000Z">7:00 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393439">Float Through Finals</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393439">Location on SBEngaged</a> — Greeley Residence Hall</li>
-<li><time datetime="2026-12-07T00:00:00.000Z">7:00 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393625">Swing Into Success: A Spider-Man Movie Night</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393625">Location on SBEngaged</a> — Tubman Residence Hall</li>
-<li><time datetime="2026-12-07T00:30:00.000Z">7:30 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393443">Food for thought</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393443">Location on SBEngaged</a> — Greeley Residence Hall</li>
-<li><time datetime="2026-12-07T00:30:00.000Z">7:30 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393454">Hot Cocoa and Finals Lock-In</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393454">Location on SBEngaged</a> — Chinn Residence Hall</li>
-<li><time datetime="2026-12-07T00:30:00.000Z">7:30 PM</time> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393515">𝒞𝑜𝑜𝓀𝒾𝑒𝓈 &amp; 𝒞𝓊𝓁𝓉𝓊𝓇𝑒𝓈: 𝒜 𝐻𝑜𝓁𝒾𝒹𝒶𝓎 𝒯𝓇𝒾𝓋𝒾𝒶 𝒩𝒾𝑔𝒽𝓉</a> — <a href="https://sbengaged.stonybrook.edu/rsvp?id=393515">Location on SBEngaged</a> — Mount Residence Hall</li>
-</ul>
+<noscript><p class="empty">Enable JavaScript to see today's events.</p></noscript>
+<ul id="events"></ul>
+<p class="empty" id="empty" hidden>No free food listed today.</p>
+<details class="ended" id="ended" hidden>
+<summary>Ended earlier today (<span id="ended-count">0</span>)</summary>
+<ul id="ended-list"></ul>
+</details>
 </main>
 <footer>
-<p>Last updated <time datetime="2026-12-06T19:17:37.007Z">December 6, 2026 at 2:17 PM EST</time></p>
-<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged.</p>
+<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged. Last updated <time datetime="2026-12-07T18:45:39.999Z">December 7, 2026 at 1:45 PM EST</time>.</p>
 </footer>
+<script>
+const EVENTS = [{"name":"Pre-Law Society General Body Meeting","url":"https://sbengaged.stonybrook.edu/rsvp?id=392951","location":"","host":"Pre-Law Society","start":"2026-12-07T17:00:00.000Z","end":"2026-12-07T19:00:00.000Z"},{"name":"Study Kits Tabling","url":"https://sbengaged.stonybrook.edu/rsvp?id=393543","location":"","host":"Undergraduate Student Government","start":"2026-12-07T17:00:00.000Z","end":"2026-12-07T20:00:00.000Z"},{"name":"Squish Your Stress Away!","url":"https://sbengaged.stonybrook.edu/rsvp?id=393187","location":"","host":"Chávez Residence Hall","start":"2026-12-07T17:30:00.000Z","end":"2026-12-07T18:30:00.000Z"},{"name":"Lunch & Learn: Hanukkah Edition","url":"https://sbengaged.stonybrook.edu/rsvp?id=393533","location":"Hillel, Union L11","host":"Stony Brook Hillel","start":"2026-12-07T17:30:00.000Z","end":"2026-12-07T19:00:00.000Z"},{"name":"Movie Night!","url":"https://sbengaged.stonybrook.edu/rsvp?id=392936","location":"","host":"LGBTQ* Services","start":"2026-12-07T22:00:00.000Z","end":"2026-12-08T00:00:00.000Z"},{"name":"FINALS RECHARGE with the PALs","url":"https://sbengaged.stonybrook.edu/rsvp?id=393931","location":"","host":"Orientation and Transition Programs","start":"2026-12-07T22:30:00.000Z","end":"2026-12-07T23:30:00.000Z"},{"name":"Asian Extravaganza","url":"https://sbengaged.stonybrook.edu/rsvp?id=392918","location":"HSC GALLERIA","host":"Asian Pacific American Medical Student Association","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T01:00:00.000Z"},{"name":"Sundaes on Monday","url":"https://sbengaged.stonybrook.edu/rsvp?id=393468","location":"Cardozo Main Lounge","host":"Cardozo Residence Hall","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T01:00:00.000Z"},{"name":"Pizza and Pride: Felt Pride Flag Making","url":"https://sbengaged.stonybrook.edu/rsvp?id=393487","location":"","host":"Gershwin Residence Hall","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T00:00:00.000Z"},{"name":"S'Lots of Jazz","url":"https://sbengaged.stonybrook.edu/rsvp?id=392755","location":"SAC Ballroom B","host":"Wolfie’s Big Band","start":"2026-12-07T23:30:00.000Z","end":"2026-12-08T02:30:00.000Z"},{"name":"R&B Themed Ramen and Boba Night","url":"https://sbengaged.stonybrook.edu/rsvp?id=392970","location":"","host":"Keller Residence Hall","start":"2026-12-07T23:30:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Pre-Reading Day Roulette","url":"https://sbengaged.stonybrook.edu/rsvp?id=393738","location":"","host":"Toscanini Residence Hall","start":"2026-12-08T00:30:00.000Z","end":"2026-12-08T01:30:00.000Z"},{"name":"Sneaker Ball","url":"https://sbengaged.stonybrook.edu/rsvp?id=392261","location":"","host":"Yang Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T03:00:00.000Z"},{"name":"Pizza and Professions: An HR and Insurance Career Crash Course","url":"https://sbengaged.stonybrook.edu/rsvp?id=393437","location":"","host":"Stimson Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Finals Pick Me Up!","url":"https://sbengaged.stonybrook.edu/rsvp?id=393813","location":"","host":"James Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Take To Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393716","location":"","host":"Hand Residence Hall","start":"2026-12-08T01:30:00.000Z","end":"2026-12-08T04:30:00.000Z"},{"name":"Take to Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393787","location":"","host":"O'Neill Residence Hall","start":"2026-12-08T01:50:00.000Z","end":"2026-12-08T02:10:00.000Z"},{"name":"Take to: Midnight Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393925","location":"","host":"Benedict South Residence Hall","start":"2026-12-08T01:50:00.000Z","end":"2026-12-08T04:00:00.000Z"},{"name":"Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393572","location":"","host":"SBU Eats","start":"2026-12-08T02:00:00.000Z","end":"2026-12-08T04:00:00.000Z"}];
+const TZ = 'America/New_York';
+const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const shortDayFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+const nyDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+
+function makeCard(e, now) {
+  const start = new Date(e.start);
+  const li = document.createElement('li');
+  li.className = 'card';
+
+  const tags = document.createElement('span');
+  tags.className = 'tags';
+  const when = document.createElement('span');
+  when.className = 'when';
+  const time = document.createElement('time');
+  time.dateTime = e.start;
+  const prefix = nyDay(start) === nyDay(now) ? '' : shortDayFmt.format(start) + ' ';
+  time.textContent = prefix + timeFmt.format(start);
+  when.append(time);
+  tags.append(when);
+
+  const live = start <= now && (!e.end || Date.parse(e.end) > now);
+  if (live) {
+    const badge = document.createElement('span');
+    badge.className = 'live';
+    badge.textContent = 'Live';
+    tags.append(badge);
+  }
+
+  const title = document.createElement('p');
+  title.className = 'title';
+  if (e.url) {
+    const a = document.createElement('a');
+    a.href = e.url;
+    a.textContent = e.name;
+    title.append(a);
+  } else {
+    title.textContent = e.name;
+  }
+
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  const parts = [];
+  if (e.location) {
+    parts.push(e.location);
+  } else if (e.url) {
+    const a = document.createElement('a');
+    a.href = e.url;
+    a.textContent = 'Location on SBEngaged';
+    parts.push(a);
+  } else {
+    parts.push('Location not listed');
+  }
+  if (e.host) parts.push(e.host);
+  parts.forEach((part, i) => {
+    if (i > 0) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.textContent = '·';
+      meta.append(dot);
+    }
+    meta.append(part);
+  });
+
+  li.append(tags, title, meta);
+  return li;
+}
+
+function renderEvents() {
+  const now = new Date();
+  const list = document.getElementById('events');
+  const empty = document.getElementById('empty');
+  const ended = document.getElementById('ended');
+  const endedList = document.getElementById('ended-list');
+  const active = [];
+  const past = [];
+  for (const e of EVENTS) {
+    if (e.end && Date.parse(e.end) <= now) past.push(e);
+    else active.push(e);
+  }
+  list.replaceChildren(...active.map((e) => makeCard(e, now)));
+  list.hidden = active.length === 0;
+  empty.hidden = active.length !== 0;
+  ended.hidden = past.length === 0;
+  document.getElementById('ended-count').textContent = past.length;
+  endedList.replaceChildren(...past.map((e) => makeCard(e, now)));
+}
+
+renderEvents();
+setInterval(renderEvents, 60000);
+</script>
 </body>
 </html>
