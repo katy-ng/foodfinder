@@ -5,52 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Finders</title>
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: light dark;
+    --bg: #f0e8da;
+    --card: #fffefb;
+    --border: #d9cbb4;
+    --text: #241c12;
+    --muted: #5f5344;
+    --pill: #eadfc9;
+    --strip: #cbb894;
+    --link: #93431f;
+    --live: #a02e17;
+    --live-strip: #bf4423;
+    --fold: #e6d9c1;
+    --receipt: #fdf6e2;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0.035 0.035 0 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    --weave: repeating-linear-gradient(0deg, rgb(88 60 30 / 0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(88 60 30 / 0.018) 0 1px, transparent 1px 4px);
+    --shadow: rgb(88 60 30 / 0.13);
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('fonts/fraunces-latin-var.woff2') format('woff2');
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1d1916; --card: #282220; --border: #3c342e; --text: #ece4d9; --muted: #a4978a; --pill: #372f29; --strip: #4a4038; --link: #e0936d; --live: #f19070; --live-strip: #d75e3c; --fold: #38302a; --receipt: #2a231c; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.025 0.025 0.025 0 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); --weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px); --shadow: none; }
+  }
+  :root[data-theme="dark"] { --bg: #1d1916; --card: #282220; --border: #3c342e; --text: #ece4d9; --muted: #a4978a; --pill: #372f29; --strip: #4a4038; --link: #e0936d; --live: #f19070; --live-strip: #d75e3c; --fold: #38302a; --receipt: #2a231c; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.025 0.025 0.025 0 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); --weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px); --shadow: none; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0 auto;
     padding: 2.5rem 1.25rem;
     max-width: 40rem;
     font-family: system-ui, -apple-system, sans-serif;
     line-height: 1.5;
-    color: #1a1a1a;
-    background: #f0f0f3;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image: var(--grain), var(--weave);
   }
-  h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-  header p { margin: 0.25rem 0 1.75rem; color: #555; }
+  .topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; }
+  .theme-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  header p { margin: 0.25rem 0 1.75rem; color: var(--muted); }
+  a { color: var(--link); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
   .tags { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
-  .live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    background: #fdecec;
-    color: #c22f2f;
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-  .live::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #d94040; }
-  .ended { margin-top: 1.5rem; }
-  .ended summary {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.125rem;
-    border: 1px solid #e4e4e8;
+  .stamp {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border: 2px dashed var(--live);
     border-radius: 0.75rem;
-    color: #555;
-    font-size: 0.9375rem;
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
+    color: var(--live);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    transform: rotate(-6deg);
   }
-  .ended summary::-webkit-details-marker { display: none; }
-  .ended summary::before { content: '\25B8'; transition: transform 0.15s ease; }
-  .ended[open] summary::before { transform: rotate(90deg); }
-  .ended[open] summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .ended ul { margin-top: 0.75rem; }
+  .steam {
+    position: absolute;
+    top: -15px;
+    right: 18px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .steam path { animation: steam 3s ease-in-out infinite; }
+  .steam .w2 { animation-delay: 1.5s; }
+  @keyframes steam {
+    0% { transform: translateY(3px); opacity: 0; }
+    35% { opacity: 0.6; }
+    100% { transform: translateY(-4px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steam path { animation: none; opacity: 0.45; }
+  }
+  .tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 0.375rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .doily {
+    height: 8px;
+    margin-bottom: 1rem;
+    background-image: radial-gradient(circle 6px at 50% -2px, var(--card) 5px, transparent 5.5px);
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: none;
+    margin-bottom: -1px;
+    padding: 0.5rem 0;
+    border-bottom: 2px solid transparent;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
   @media (min-width: 44rem) {
     body { max-width: 52rem; }
     ul { grid-template-columns: repeat(2, 1fr); }
@@ -59,27 +124,59 @@
     body { max-width: 72rem; }
     ul { grid-template-columns: repeat(3, 1fr); }
   }
-  @media (min-width: 82rem) {
-    body { max-width: 92rem; }
-    ul { grid-template-columns: repeat(4, 1fr); }
-  }
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 1rem 1.125rem;
-    background: #fff;
-    border: 1px solid #e4e4e8;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--strip);
     border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
+    box-shadow: 0 1px 3px var(--shadow);
     transition: box-shadow 0.15s ease, transform 0.15s ease;
   }
-  .card:hover { box-shadow: 0 4px 12px rgb(0 0 0 / 0.1); transform: translateY(-1px); }
+  .card:hover { box-shadow: 0 4px 12px var(--shadow); transform: translateY(-1px); }
+  .card.now { border-left-color: var(--live-strip); }
+  /* receipt card: perforated top edge and dashed check divider */
+  .card.receipt { margin-top: 6px; background-color: var(--receipt); background-image: var(--grain); }
+  .card.receipt::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 12px;
+    right: 12px;
+    height: 10px;
+    background-image: radial-gradient(circle 5px, var(--bg) 4px, transparent 4.5px);
+    background-size: 20px 10px;
+    background-position: center;
+    background-repeat: repeat-x;
+  }
+  .card.receipt .tags { margin-bottom: 0.625rem; padding-bottom: 0.625rem; border-bottom: 1px dashed var(--border); }
+  /* napkin card: folded corner, muted contents */
+  .card.napkin {
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+    box-shadow: none;
+    background-image: var(--grain), var(--weave);
+  }
+  .card.napkin::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 18px;
+    height: 18px;
+    background: var(--fold);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  .card.napkin .title { color: var(--muted); font-weight: 500; }
+  .card.napkin:hover { transform: none; }
   .when {
     display: inline-block;
     padding: 0.15rem 0.6rem;
     border-radius: 999px;
-    background: #f0f0f0;
-    color: #555;
+    background: var(--pill);
+    color: var(--muted);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -87,43 +184,36 @@
   .title { margin: 0; font-weight: 600; font-size: 1.0625rem; }
   .title a { color: inherit; text-decoration: none; }
   .title a:hover { text-decoration: underline; }
-  .meta { margin: auto 0 0; padding-top: 0.375rem; font-size: 0.875rem; color: #555; }
-  .dot { margin: 0 0.4em; color: #bbb; }
-  .empty { color: #555; }
-  footer { margin-top: 2.5rem; font-size: 0.8125rem; color: #777; }
+  .meta { margin: auto 0 0; padding-top: 0.375rem; font-size: 0.875rem; color: var(--muted); }
+  .dot { margin: 0 0.4em; color: var(--strip); }
+  .empty { color: var(--muted); }
+  footer { margin-top: 2.5rem; font-size: 0.8125rem; color: var(--muted); }
   footer p { margin: 0.25rem 0; }
-  @media (prefers-color-scheme: dark) {
-    body { color: #e8e8e8; background: #16161a; }
-    a { color: #9ecbff; }
-    h1 { color: #f2f2f4; }
-    header p { color: #9a9aa2; }
-    .card { background: #1f1f24; border-color: #2c2c33; box-shadow: none; }
-    .card:hover { border-color: #45454e; }
-    .when { background: #2c2c33; color: #c9c9d1; }
-    .live { background: #3b2327; color: #ff9d9d; }
-    .live::before { background: #ff7a7a; }
-    .ended summary { background: #1f1f24; border-color: #2c2c33; color: #9a9aa2; }
-    .meta, footer { color: #9a9aa2; }
-    .dot { color: #55555e; }
-  }
 </style>
 </head>
 <body>
 <header>
-<h1>Food Finders</h1>
+<div class="topline">
+<h1>🍽️ Food Finders</h1>
+<button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme"></button>
+</div>
 <p>Monday, December 7</p>
 </header>
 <main>
+<nav class="tabs">
+<button class="tab" id="tab-active" aria-selected="true">Today</button>
+<button class="tab" id="tab-ended" aria-selected="false" hidden>Ended earlier today (<span id="ended-count">0</span>)</button>
+</nav>
+<div class="doily" aria-hidden="true"></div>
 <noscript><p class="empty">Enable JavaScript to see today's events.</p></noscript>
 <ul id="events"></ul>
 <p class="empty" id="empty" hidden>No free food listed today.</p>
-<details class="ended" id="ended" hidden>
-<summary>Ended earlier today (<span id="ended-count">0</span>)</summary>
+<section id="ended" hidden>
 <ul id="ended-list"></ul>
-</details>
+</section>
 </main>
 <footer>
-<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged. Last updated <time datetime="2026-12-07T18:45:39.999Z">December 7, 2026 at 1:45 PM EST</time>.</p>
+<p>Listed from events tagged Free Food &amp; Refreshments on SBEngaged. Last updated <time datetime="2026-12-07T20:26:16.551Z">December 7, 2026 at 3:26 PM EST</time>.</p>
 </footer>
 <script>
 const EVENTS = [{"name":"Pre-Law Society General Body Meeting","url":"https://sbengaged.stonybrook.edu/rsvp?id=392951","location":"","host":"Pre-Law Society","start":"2026-12-07T17:00:00.000Z","end":"2026-12-07T19:00:00.000Z"},{"name":"Study Kits Tabling","url":"https://sbengaged.stonybrook.edu/rsvp?id=393543","location":"","host":"Undergraduate Student Government","start":"2026-12-07T17:00:00.000Z","end":"2026-12-07T20:00:00.000Z"},{"name":"Squish Your Stress Away!","url":"https://sbengaged.stonybrook.edu/rsvp?id=393187","location":"","host":"Chávez Residence Hall","start":"2026-12-07T17:30:00.000Z","end":"2026-12-07T18:30:00.000Z"},{"name":"Lunch & Learn: Hanukkah Edition","url":"https://sbengaged.stonybrook.edu/rsvp?id=393533","location":"Hillel, Union L11","host":"Stony Brook Hillel","start":"2026-12-07T17:30:00.000Z","end":"2026-12-07T19:00:00.000Z"},{"name":"Movie Night!","url":"https://sbengaged.stonybrook.edu/rsvp?id=392936","location":"","host":"LGBTQ* Services","start":"2026-12-07T22:00:00.000Z","end":"2026-12-08T00:00:00.000Z"},{"name":"FINALS RECHARGE with the PALs","url":"https://sbengaged.stonybrook.edu/rsvp?id=393931","location":"","host":"Orientation and Transition Programs","start":"2026-12-07T22:30:00.000Z","end":"2026-12-07T23:30:00.000Z"},{"name":"Asian Extravaganza","url":"https://sbengaged.stonybrook.edu/rsvp?id=392918","location":"HSC GALLERIA","host":"Asian Pacific American Medical Student Association","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T01:00:00.000Z"},{"name":"Sundaes on Monday","url":"https://sbengaged.stonybrook.edu/rsvp?id=393468","location":"Cardozo Main Lounge","host":"Cardozo Residence Hall","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T01:00:00.000Z"},{"name":"Pizza and Pride: Felt Pride Flag Making","url":"https://sbengaged.stonybrook.edu/rsvp?id=393487","location":"","host":"Gershwin Residence Hall","start":"2026-12-07T23:00:00.000Z","end":"2026-12-08T00:00:00.000Z"},{"name":"S'Lots of Jazz","url":"https://sbengaged.stonybrook.edu/rsvp?id=392755","location":"SAC Ballroom B","host":"Wolfie’s Big Band","start":"2026-12-07T23:30:00.000Z","end":"2026-12-08T02:30:00.000Z"},{"name":"R&B Themed Ramen and Boba Night","url":"https://sbengaged.stonybrook.edu/rsvp?id=392970","location":"","host":"Keller Residence Hall","start":"2026-12-07T23:30:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Pre-Reading Day Roulette","url":"https://sbengaged.stonybrook.edu/rsvp?id=393738","location":"","host":"Toscanini Residence Hall","start":"2026-12-08T00:30:00.000Z","end":"2026-12-08T01:30:00.000Z"},{"name":"Sneaker Ball","url":"https://sbengaged.stonybrook.edu/rsvp?id=392261","location":"","host":"Yang Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T03:00:00.000Z"},{"name":"Pizza and Professions: An HR and Insurance Career Crash Course","url":"https://sbengaged.stonybrook.edu/rsvp?id=393437","location":"","host":"Stimson Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Finals Pick Me Up!","url":"https://sbengaged.stonybrook.edu/rsvp?id=393813","location":"","host":"James Residence Hall","start":"2026-12-08T01:00:00.000Z","end":"2026-12-08T02:00:00.000Z"},{"name":"Take To Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393716","location":"","host":"Hand Residence Hall","start":"2026-12-08T01:30:00.000Z","end":"2026-12-08T04:30:00.000Z"},{"name":"Take to Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393787","location":"","host":"O'Neill Residence Hall","start":"2026-12-08T01:50:00.000Z","end":"2026-12-08T02:10:00.000Z"},{"name":"Take to: Midnight Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393925","location":"","host":"Benedict South Residence Hall","start":"2026-12-08T01:50:00.000Z","end":"2026-12-08T04:00:00.000Z"},{"name":"Late Night Breakfast","url":"https://sbengaged.stonybrook.edu/rsvp?id=393572","location":"","host":"SBU Eats","start":"2026-12-08T02:00:00.000Z","end":"2026-12-08T04:00:00.000Z"}];
@@ -132,10 +222,10 @@ const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric'
 const shortDayFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
 const nyDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 
-function makeCard(e, now) {
+function makeCard(e, now, ended) {
   const start = new Date(e.start);
   const li = document.createElement('li');
-  li.className = 'card';
+  li.className = 'card ' + (ended ? 'napkin' : 'receipt');
 
   const tags = document.createElement('span');
   tags.className = 'tags';
@@ -146,14 +236,30 @@ function makeCard(e, now) {
   const prefix = nyDay(start) === nyDay(now) ? '' : shortDayFmt.format(start) + ' ';
   time.textContent = prefix + timeFmt.format(start);
   when.append(time);
+  if (e.end) {
+    const end = new Date(e.end);
+    const endPrefix = nyDay(end) === nyDay(start) ? '' : shortDayFmt.format(end) + ' ';
+    const dash = document.createElement('span');
+    dash.textContent = ' – ';
+    const endTime = document.createElement('time');
+    endTime.dateTime = e.end;
+    endTime.textContent = endPrefix + timeFmt.format(end);
+    when.append(dash, endTime);
+  }
   tags.append(when);
 
-  const live = start <= now && (!e.end || Date.parse(e.end) > now);
+  const live = !ended && start <= now && (!e.end || Date.parse(e.end) > now);
   if (live) {
-    const badge = document.createElement('span');
-    badge.className = 'live';
-    badge.textContent = 'Live';
-    tags.append(badge);
+    li.classList.add('now');
+    const stamp = document.createElement('span');
+    stamp.className = 'stamp';
+    stamp.textContent = 'LIVE';
+    tags.append(stamp);
+    const steam = document.createElement('span');
+    steam.className = 'steam';
+    steam.setAttribute('aria-hidden', 'true');
+    steam.innerHTML = "<svg viewBox='0 0 16 22' width='16' height='22' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'><path d='M4 20 C2 16, 6 13, 4 9 C2.5 6, 4.5 3.5, 5 2'/><path class='w2' d='M11 21 C9 17, 13 14, 11 10 C9.5 7, 11.5 4.5, 12 3'/></svg>";
+    li.append(steam);
   }
 
   const title = document.createElement('p');
@@ -195,25 +301,61 @@ function makeCard(e, now) {
   return li;
 }
 
-function renderEvents() {
-  const now = new Date();
+let selected = 'active';
+const tabActive = document.getElementById('tab-active');
+const tabEnded = document.getElementById('tab-ended');
+
+function updateView() {
   const list = document.getElementById('events');
   const empty = document.getElementById('empty');
   const ended = document.getElementById('ended');
-  const endedList = document.getElementById('ended-list');
+  tabActive.setAttribute('aria-selected', String(selected === 'active'));
+  tabEnded.setAttribute('aria-selected', String(selected === 'ended'));
+  list.hidden = selected !== 'active' || list.children.length === 0;
+  empty.hidden = selected !== 'active' || list.children.length > 0;
+  ended.hidden = selected !== 'ended';
+}
+
+function renderEvents() {
+  const now = new Date();
   const active = [];
   const past = [];
   for (const e of EVENTS) {
     if (e.end && Date.parse(e.end) <= now) past.push(e);
     else active.push(e);
   }
-  list.replaceChildren(...active.map((e) => makeCard(e, now)));
-  list.hidden = active.length === 0;
-  empty.hidden = active.length !== 0;
-  ended.hidden = past.length === 0;
+  document.getElementById('events').replaceChildren(...active.map((e) => makeCard(e, now, false)));
+  document.getElementById('ended-list').replaceChildren(...past.map((e) => makeCard(e, now, true)));
   document.getElementById('ended-count').textContent = past.length;
-  endedList.replaceChildren(...past.map((e) => makeCard(e, now)));
+  tabEnded.hidden = past.length === 0;
+  if (past.length === 0) selected = 'active';
+  updateView();
 }
+
+tabActive.addEventListener('click', () => { selected = 'active'; updateView(); });
+tabEnded.addEventListener('click', () => { selected = 'ended'; updateView(); });
+
+const rootEl = document.documentElement;
+const themeBtn = document.getElementById('theme-toggle');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function theme() {
+  return rootEl.dataset.theme || (darkQuery.matches ? 'dark' : 'light');
+}
+function refreshThemeBtn() {
+  themeBtn.textContent = theme() === 'dark' ? '☀️' : '🌙';
+  themeBtn.setAttribute('aria-label', theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('ff-theme'); } catch {}
+if (savedTheme === 'light' || savedTheme === 'dark') rootEl.dataset.theme = savedTheme;
+themeBtn.addEventListener('click', () => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  rootEl.dataset.theme = next;
+  try { localStorage.setItem('ff-theme', next); } catch {}
+  refreshThemeBtn();
+});
+darkQuery.addEventListener('change', refreshThemeBtn);
+refreshThemeBtn();
 
 renderEvents();
 setInterval(renderEvents, 60000);
