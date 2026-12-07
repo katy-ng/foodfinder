@@ -129,3 +129,7 @@ The map reflects scheduled event times. It does not confirm that food is still a
 - Whether West/East Campus is sufficient or more location options are needed.
 - Which school email domains to accept and whether browsing requires sign-in.
 - How to handle listings without an end time, since live map visibility depends on it.
+
+## PWA
+
+FoodFinder is installable as a progressive web app. On GitHub Pages (or any HTTPS host), browsers offer "Install" from the address bar or menu; on iOS, use Share → Add to Home Screen. Offline support comes from `sw.js`: the page is cached network-first, so online visitors always get the latest daily build, and offline visitors get the most recent cached copy. Install metadata lives in `manifest.webmanifest`; icons are in `icons/` (source: `icons/icon.svg`, regenerate PNGs with `inkscape -w 512 -h 512 -o icons/icon-512.png icons/icon.svg`).
