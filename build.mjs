@@ -1,11 +1,13 @@
-// Builds index.html from today's "Free Food & Refreshments" events on SBEngaged.
+// Builds the site into dist/ from today's "Free Food & Refreshments" events on SBEngaged.
 // Node 22, no dependencies. Usage: node build.mjs
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 
 const FEED = process.env.FEED_URL || 'https://sbengaged.stonybrook.edu/ical/stonybrook/ical_stonybrook.ics';
 const TAG = 'Free Food & Refreshments';
 const TZ = 'America/New_York';
-const OUT = new URL('./index.html', import.meta.url);
+const ROOT = new URL('.', import.meta.url);
+const DIST = new URL('./dist/', import.meta.url);
+const OUT = new URL('./dist/index.html', import.meta.url);
 
 const fmt = (opts) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...opts });
 const nyDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -80,8 +82,10 @@ function render(events, now) {
     '--live: #f19070',
     '--live-strip: #d75e3c',
     '--fold: #38302a',
+    '--doily: #332b25',
     '--receipt: #2a231c',
     '--grain: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.025 0.025 0.025 0 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
+    '--napkin-grain: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.025 0.025 0.025 0 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\'/%3E%3C/svg%3E")',
     '--weave: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px)',
     '--shadow: none',
   ].join('; ');
@@ -108,17 +112,19 @@ function render(events, now) {
     --live: #a02e17;
     --live-strip: #bf4423;
     --fold: #e6d9c1;
+    --doily: #ddceb2;
     --receipt: #fdf6e2;
     --grain: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0.035 0.035 0 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\'/%3E%3C/svg%3E");
+    --napkin-grain: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 0.33 0 0 0 0 0.26 0 0 0 0 0.17 0.07 0.07 0.07 0 0\'/%3E%3C/filter%3E%3Crect width=\'160\' height=\'160\' filter=\'url(%23n)\'/%3E%3C/svg%3E");
     --weave: repeating-linear-gradient(0deg, rgb(88 60 30 / 0.018) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(88 60 30 / 0.018) 0 1px, transparent 1px 4px);
     --shadow: rgb(88 60 30 / 0.13);
   }
   @font-face {
-    font-family: 'Fraunces';
+    font-family: 'Bitter';
     font-style: normal;
-    font-weight: 400 900;
+    font-weight: 200 900;
     font-display: swap;
-    src: url('fonts/fraunces-latin-var.woff2') format('woff2');
+    src: url('fonts/bitter-latin-var.woff2') format('woff2');
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { ${darkVars}; }
@@ -137,7 +143,7 @@ function render(events, now) {
     background-image: var(--grain), var(--weave);
   }
   .topline { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; }
+  h1 { margin: 0; font-family: 'Bitter', Georgia, serif; font-size: 1.75rem; font-weight: 800; }
   .theme-btn {
     appearance: none;
     border: 1px solid var(--border);
@@ -153,6 +159,9 @@ function render(events, now) {
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
   .tags { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
   .stamp {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
     display: inline-block;
     padding: 0.3rem 0.75rem;
     border: 2px dashed var(--live);
@@ -161,24 +170,27 @@ function render(events, now) {
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.08em;
-    transform: rotate(-6deg);
   }
-  .steam {
-    position: absolute;
-    top: -15px;
-    right: 18px;
-    color: var(--muted);
-    pointer-events: none;
+  .card.now .title { padding-right: 4.5rem; }
+  /* on-air dot blinking inside the live stamp */
+  .card.now .stamp::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--live);
+    vertical-align: baseline;
+    animation: stamp-blink 1.6s steps(2, jump-none) infinite;
   }
-  .steam path { animation: steam 3s ease-in-out infinite; }
-  .steam .w2 { animation-delay: 1.5s; }
-  @keyframes steam {
-    0% { transform: translateY(3px); opacity: 0; }
-    35% { opacity: 0.6; }
-    100% { transform: translateY(-4px); opacity: 0; }
+  @keyframes stamp-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.15; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .steam path { animation: none; opacity: 0.45; }
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
   .tabs {
     display: flex;
@@ -189,7 +201,7 @@ function render(events, now) {
   .doily {
     height: 8px;
     margin-bottom: 1rem;
-    background-image: radial-gradient(circle 6px at 50% -2px, var(--card) 5px, transparent 5.5px);
+    background-image: radial-gradient(circle 6px at 50% -2px, var(--doily) 5px, transparent 5.5px);
     background-size: 16px 8px;
     background-repeat: repeat-x;
   }
@@ -200,7 +212,7 @@ function render(events, now) {
     margin-bottom: -1px;
     padding: 0.5rem 0;
     border-bottom: 2px solid transparent;
-    font-family: 'Fraunces', Georgia, serif;
+    font-family: 'Bitter', Georgia, serif;
     font-size: 1rem;
     color: var(--muted);
     cursor: pointer;
@@ -247,7 +259,7 @@ function render(events, now) {
   .card.napkin {
     clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
     box-shadow: none;
-    background-image: var(--grain), var(--weave);
+    background-image: var(--napkin-grain), var(--weave);
   }
   .card.napkin::after {
     content: '';
@@ -271,7 +283,7 @@ function render(events, now) {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .title { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .title { margin: 0; font-family: 'Bitter', Georgia, serif; font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
   .title a { color: inherit; text-decoration: none; }
   .title a:hover { text-decoration: underline; }
   .meta { margin: auto 0 0; padding-top: 0.375rem; font-size: 0.875rem; color: var(--muted); }
@@ -344,13 +356,9 @@ function makeCard(e, now, ended) {
     const stamp = document.createElement('span');
     stamp.className = 'stamp';
     stamp.textContent = 'LIVE';
-    tags.append(stamp);
-    const steam = document.createElement('span');
-    steam.className = 'steam';
-    steam.setAttribute('aria-hidden', 'true');
-    steam.innerHTML = "<svg viewBox='0 0 16 22' width='16' height='22' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'><path d='M4 20 C2 16, 6 13, 4 9 C2.5 6, 4.5 3.5, 5 2'/><path class='w2' d='M11 21 C9 17, 13 14, 11 10 C9.5 7, 11.5 4.5, 12 3'/></svg>";
-    li.append(steam);
+    li.append(stamp);
   }
+
 
   const title = document.createElement('p');
   title.className = 'title';
@@ -472,9 +480,15 @@ try {
       return nyDay(e.start) <= today && nyDay(end) >= today;
     })
     .sort((a, b) => a.start - b.start);
+  // fresh dist/ on every successful build
+  rmSync(new URL('./dist/', import.meta.url), { recursive: true, force: true });
+  mkdirSync(DIST, { recursive: true });
   writeFileSync(OUT, render(events, now));
-  console.log(`Parsed ${all.length} events; ${events.length} free-food event(s) today (${today}). Wrote index.html.`);
+  for (const asset of ['sw.js', 'manifest.webmanifest', 'icons', 'fonts']) {
+    cpSync(new URL('./' + asset, ROOT), new URL('./dist/' + asset, ROOT), { recursive: true });
+  }
+  console.log(`Parsed ${all.length} events; ${events.length} free-food event(s) today (${today}). Wrote dist/.`);
 } catch (err) {
-  console.error(`Error: ${err.message}. index.html was not changed.`);
+  console.error(`Error: ${err.message}. dist/ was not changed.`);
   process.exitCode = 1;
 }

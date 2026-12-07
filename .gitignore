@@ -1,0 +1,6 @@
+# build output (published to GitHub Pages by .github/workflows/update.yml)
+dist/
+
+# local scratch files
+preview.html
+*.log
