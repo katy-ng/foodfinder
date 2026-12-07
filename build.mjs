@@ -95,6 +95,8 @@ function render(events, now) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Food Finders</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f0e8da">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

@@ -1,7 +1,7 @@
 // Food Finders service worker: offline support.
 // HTML is network-first (so daily rebuilds arrive when online, cached copy works offline).
 // Fonts, manifest, and icons are cache-first (they rarely change).
-const CACHE = 'foodfinders-v2';
+const CACHE = 'foodfinders-v3';
 const ASSETS = [
   '.',
   'index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png',
+  'icons/icon.svg',
 ];
 
 self.addEventListener('install', (e) => {
