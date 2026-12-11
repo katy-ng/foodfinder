@@ -36,7 +36,7 @@ function parse(text) {
   const events = [];
   let ev = null;
   for (const line of lines) {
-    if (line === 'BEGIN:VEVENT') { ev = { categories: [] }; continue; }
+    if (line === 'BEGIN:VEVENT') { ev = { categories: [], cg: {} }; continue; }
     if (line === 'END:VEVENT') { if (ev) events.push(ev); ev = null; continue; }
     if (!ev) continue;
     // NAME, optional ;PARAMS (quoted values may contain : or ;), then :VALUE
@@ -44,7 +44,15 @@ function parse(text) {
     if (!m) continue;
     const [, name, params, value] = m;
     switch (name.toUpperCase()) {
-      case 'CATEGORIES': ev.categories.push(line); break;
+      case 'CATEGORIES': {
+        ev.categories.push(line);
+        // CampusGroups labels each line, e.g. CATEGORIES;X-CG-CATEGORY=event_tags: Free Food & Refreshments,Social
+        const kind = (/X-CG-CATEGORY=([^;:]*)/i.exec(params) || [])[1];
+        if (kind) (ev.cg[kind.toLowerCase()] ||= []).push(...value.split(/(?<!\\),/).map((v) => unescape(v).trim()).filter(Boolean));
+        break;
+      }
+      case 'UID': ev.uid = value.trim(); break;
+      case 'DESCRIPTION': ev.description = unescape(value); break;
       case 'SUMMARY': ev.name = unescape(value).trim(); break;
       case 'LOCATION': ev.location = unescape(value).trim(); break;
       case 'URL': ev.url = value.trim(); break;
@@ -471,6 +479,55 @@ if ('serviceWorker' in navigator) {
 `;
 }
 
+// ---- Mobile app data (dist/events.json, read by app.js) ----
+// Campus area from the listed location; first match wins, so East Campus (HSC) is checked before West.
+const AREAS = [
+  ['Southampton', /southampton|south hampton/i],
+  ['East Campus', /\bHSC\b|health sciences? cent(er|re)|hospital|medical center|school of medicine|dental/i],
+  ['West Campus', new RegExp([
+    '\\bSAC\\b', 'student activities center', '\\bunion\\b', 'wang center', 'library', 'humanities', 'physics',
+    'life sciences', 'earth and space', 'social and behavioral', 'career center', 'javits', 'frey hall', 'staller',
+    'engineering', 'chemistry', 'harriman', 'pit stop', 'hillel', 'uniti', 'avram', 'fine arts', 'charles b\\.? wang',
+    'west [a-i]? ?commons', 'west apartments', '\\b(roth|tabler|kelly|mendelsohn|roosevelt|h) (quad|community center)',
+    '\\b(langmuir|benedict|o\'?neill|dreiser|eisenhower|dewey|cardozo|stimson|greeley|hendrix|toscanini|sanger|whitman|lauterbur|gershwin|ammann|schomburg|chapin|yang)\\b',
+    '\\b(james|hand|gray|irving|keller|baruch|mount|hamilton|douglass|wagner) (hall|lounge|lobby|classroom|college)',
+  ].join('|'), 'i')],
+];
+const FOODS = [
+  ['Halal', /\bhalal\b/i],
+  ['Kosher', /\bkosher\b/i],
+  ['Vegetarian', /\bvegetarian\b/i],
+  ['Vegan', /\bvegan\b/i],
+  ['Gluten-Free', /gluten[\s-]?free/i],
+];
+const nyHour = (d) => Number(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' }).format(d));
+function meal(start) {
+  const h = nyHour(start);
+  return h < 11 ? 'Breakfast' : h < 16 ? 'Lunch' : h < 21 ? 'Dinner' : 'Late Night';
+}
+
+function appEvent(e) {
+  const location = cleanLocation(e.location);
+  const text = `${e.name || ''}\n${e.description || ''}`;
+  const area = AREAS.find(([, re]) => re.test(location));
+  const types = [...new Set([...(e.cg.event_type || []), ...(e.cg.event_tags || [])])].filter((t) => t !== TAG);
+  return {
+    id: (/[?&]id=(\d+)/.exec(e.url || '') || [])[1] || e.uid || `${e.name}|${e.start.toISOString()}`,
+    name: e.name || 'Untitled event',
+    url: e.url || '',
+    location,
+    host: e.host || '',
+    start: e.start.toISOString(),
+    end: e.end ? e.end.toISOString() : null,
+    tags: {
+      area: area ? [area[0]] : [],
+      food: FOODS.filter(([, re]) => re.test(text)).map(([label]) => label),
+      meal: [meal(e.start)],
+      type: types,
+    },
+  };
+}
+
 try {
   const now = new Date();
   const today = nyDay(now);
@@ -486,7 +543,8 @@ try {
   rmSync(new URL('./dist/', import.meta.url), { recursive: true, force: true });
   mkdirSync(DIST, { recursive: true });
   writeFileSync(OUT, render(events, now));
-  for (const asset of ['sw.js', 'manifest.webmanifest', 'icons', 'fonts']) {
+  writeFileSync(new URL('./dist/events.json', import.meta.url), JSON.stringify({ date: today, updated: now.toISOString(), events: events.map(appEvent) }));
+  for (const asset of ['sw.js', 'manifest.webmanifest', 'icons', 'fonts', 'app.html', 'app.css', 'app.js']) {
     cpSync(new URL('./' + asset, ROOT), new URL('./dist/' + asset, ROOT), { recursive: true });
   }
   console.log(`Parsed ${all.length} events; ${events.length} free-food event(s) today (${today}). Wrote dist/.`);

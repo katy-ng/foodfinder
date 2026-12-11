@@ -1,10 +1,14 @@
 // Food Finders service worker: offline support.
-// HTML is network-first (so daily rebuilds arrive when online, cached copy works offline).
+// Pages, app code, and events.json are network-first (so daily rebuilds arrive when online, cached copy works offline).
 // Fonts, manifest, and icons are cache-first (they rarely change).
-const CACHE = 'foodfinders-v3';
+const CACHE = 'foodfinders-v4';
 const ASSETS = [
   '.',
   'index.html',
+  'app.html',
+  'app.css',
+  'app.js',
+  'events.json',
   'manifest.webmanifest',
   'fonts/bitter-latin-var.woff2',
   'icons/icon-192.png',
@@ -46,7 +50,17 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(e.request)
         .then((res) => cachePut(e.request, res))
-        .catch(() => caches.match('index.html')),
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match('index.html'))),
+    );
+    return;
+  }
+
+  if (/\/(app\.(css|js)|events\.json)$/.test(url.pathname)) {
+    // network-first for the mobile app's code and data
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => (res.ok ? cachePut(e.request, res) : res))
+        .catch(() => caches.match(e.request, { ignoreSearch: true })),
     );
     return;
   }

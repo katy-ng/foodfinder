@@ -49,6 +49,15 @@ FEED_URL=https://example.com/ node build.mjs
 
 **Daily updates:** `.github/workflows/update.yml` runs `node build.mjs` every day at 11:17 UTC (and on every push to `main`), then publishes the generated `dist/` folder to GitHub Pages as a deploy artifact — no build artifacts are committed to the repo. To run it by hand on GitHub, go to Actions → "Build and deploy" → "Run workflow". One-time setup: in Settings → Pages, set Source to **GitHub Actions** (instead of "Deploy from a branch").
 
+## Mobile App
+
+The installed PWA opens `app.html` (the manifest's `start_url`); the website at `index.html` is unchanged. You can also open http://localhost:8000/app.html in a browser at phone size to preview it. Its sources are `app.html`, `app.css`, and `app.js` in the repo root, which `build.mjs` copies into `dist/`.
+
+- **Data:** `build.mjs` also writes `dist/events.json`: today's free-food events, each with tags derived from the feed. *Location* is the campus area matched from the listed location (most listings hide it behind a sign-in, so those stay untagged). *Food* comes from keywords in the title and description (Halal, Kosher, Vegetarian, Vegan, Gluten-Free). *Meal* comes from the start time in New York (Breakfast before 11 AM, Lunch before 4 PM, Dinner before 9 PM, then Late Night). *Event Type* comes from SBEngaged's own event type and tags.
+- **For You:** today's date, My Events (today's events only; starts empty each time the app opens), and News.
+- **Events:** search, the filters picked on the Edit Filters page, and the Upcoming / Past tab (swipe it). Filters apply to both tabs. Past events can't be added to My Events.
+- **Map:** coming soon.
+
 ## User Flow and Experience
 
 1. **Create an account or sign in.** Students use their school email address to access their account. The proposed MVP includes email verification to confirm access to that address.
